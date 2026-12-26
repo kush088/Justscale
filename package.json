@@ -15,8 +15,7 @@
     "start": "cross-env NODE_ENV=production node server/server.js",
     "seed": "npm run seed -w server",
     "create-admin": "npm run create-admin -w server",
-    "test": "npm test -w server",
-    "postinstall": "npm run build"
+    "test": "npm test -w server"
   },
   "dependencies": {
     "cross-env": "^7.0.3"
