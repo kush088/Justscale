@@ -1,0 +1,47 @@
+import express from 'express';
+import helmet from 'helmet';
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import crypto from 'crypto';
+import { env } from './config/env.js';
+import api from './routes/api.js';
+import seoRoutes from './routes/seo.js';
+import { renderRouter } from './routes/render.js';
+import { UPLOAD_DIR } from './services/media.js';
+import { errorHandler } from './middleware/error.js';
+
+export async function createApp() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  if (env.prod && env.siteUrl.startsWith('https://')) {
+    app.use((req, res, next) => (req.secure || req.path === '/api/health' ? next() : res.redirect(301, env.siteUrl + req.originalUrl)));
+  }
+  app.use((_req, res, next) => { res.locals.nonce = crypto.randomBytes(16).toString('base64'); next(); });
+  app.use(helmet({
+    contentSecurityPolicy: env.prod ? {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", (_req, res) => `'nonce-${res.locals.nonce}'`, 'https://www.googletagmanager.com'],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        connectSrc: ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'],
+        frameSrc: ["'self'", 'https://www.googletagmanager.com'],
+        upgradeInsecureRequests: env.siteUrl.startsWith('https://') ? [] : null,
+      },
+    } : false,
+    crossOriginEmbedderPolicy: false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  }));
+  app.use(compression());
+  if (env.corsOrigin) app.use('/api', cors({ origin: env.corsOrigin.split(','), credentials: true }));
+  app.use(express.json({ limit: '2mb' }));
+  app.use(cookieParser());
+  app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true, fallthrough: false }));
+  app.use('/api', api);
+  app.use(seoRoutes);
+  app.use(await renderRouter(app));
+  app.use(errorHandler);
+  return app;
+}

@@ -1,0 +1,5 @@
+{
+  "buildCommand": "echo proxy-only",
+  "outputDirectory": ".",
+  "rewrites": [{ "source": "/(.*)", "destination": "https://YOUR-BACKEND.onrender.com/$1" }]
+}

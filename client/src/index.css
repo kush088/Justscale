@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body { @apply bg-white font-sans text-ink antialiased; }
+h1, h2, h3, h4 { @apply font-display tracking-tight; }
+:focus-visible { outline: 2px solid #173D2B; outline-offset: 2px; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60; }
+  .btn-dark { @apply btn bg-forest text-white hover:shadow-soft; }
+  .btn-light { @apply btn border border-forest/15 bg-white text-forest hover:bg-mint; }
+  .btn-brand { @apply btn bg-brand text-forest hover:shadow-soft; }
+  .card { @apply rounded-3xl border border-forest/5 bg-white p-6 shadow-soft; }
+  .lift { @apply transition duration-300 hover:-translate-y-1.5 hover:border-brand hover:shadow-xl; }
+  .input { @apply w-full rounded-xl border border-forest/15 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-forest focus:outline-none focus:ring-2 focus:ring-brand; }
+  .label { @apply mb-1.5 block text-sm font-medium; }
+  .err { @apply mt-1 text-xs text-red-700; }
+  .chip { @apply inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-forest; }
+  .abtn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-60; }
+  .abtn-dark { @apply abtn bg-forest text-white hover:bg-forest/90; }
+  .abtn-light { @apply abtn border border-forest/15 bg-white hover:bg-mint; }
+  .acard { @apply rounded-2xl border border-forest/10 bg-white p-5; }
+}
+
+.prose-js { @apply leading-8 text-ink/80; overflow-wrap: anywhere; }
+.prose-js h2 { @apply mb-3 mt-10 text-2xl font-bold text-ink; }
+.prose-js h3 { @apply mb-2 mt-7 text-xl font-bold text-ink; }
+.prose-js h4 { @apply mb-2 mt-5 font-bold text-ink; }
+.prose-js p { @apply my-4; }
+.prose-js ul { @apply my-4 list-disc pl-6; }
+.prose-js ol { @apply my-4 list-decimal pl-6; }
+.prose-js li > p { @apply my-1; }
+.prose-js a { @apply font-medium text-forest underline decoration-brand decoration-2 underline-offset-4; }
+.prose-js blockquote { @apply my-6 rounded-r-2xl border-l-4 border-brand bg-mint/60 px-5 py-1; }
+.prose-js pre { @apply my-6 overflow-x-auto rounded-2xl bg-forest p-5 text-sm leading-6 text-mint; }
+.prose-js code { @apply rounded bg-mint px-1.5 py-0.5 text-[0.9em]; }
+.prose-js pre code { @apply bg-transparent p-0; }
+.prose-js img { @apply my-6 h-auto max-w-full rounded-2xl; }
+.prose-js table { @apply my-6 block w-full overflow-x-auto border-collapse text-sm md:table; }
+.prose-js th, .prose-js td { @apply border border-forest/15 px-3 py-2 text-left align-top; }
+.prose-js th { @apply bg-mint; }
+.ProseMirror { min-height: 20rem; outline: none; }
+.ProseMirror table { display: table; table-layout: fixed; }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.draw { stroke-dasharray: 1000; animation: draw 2.4s ease forwards; }
+@keyframes draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.grow-bar { transform-origin: bottom; animation: grow 1.2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes grow { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}

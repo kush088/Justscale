@@ -1,0 +1,23 @@
+{
+  "name": "justscale",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npm run dev -w server",
+    "build": "npm run build -w client",
+    "start": "cross-env NODE_ENV=production node server/server.js",
+    "seed": "npm run seed -w server",
+    "create-admin": "npm run create-admin -w server",
+    "test": "npm test -w server"
+  },
+  "dependencies": {
+    "cross-env": "^7.0.3"
+  }
+}
