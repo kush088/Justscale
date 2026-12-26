@@ -19,5 +19,8 @@
   },
   "dependencies": {
     "cross-env": "^7.0.3"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1"
   }
 }
