@@ -51,6 +51,8 @@ for (const name of ['settings', 'seo', 'navigation']) {
   api.put(`/${name}`, boss, admin.saveSingle(name));
 }
 api.get('/seo/check-duplicate', requireAuth, admin.duplicateMeta);
+api.get('/seo/health', requireAuth, admin.seoHealth);
+api.get('/seo/link-targets', requireAuth, admin.seoLinks);
 api.get('/pages', requireAuth, admin.listPages);
 api.get('/pages/:key', requireAuth, admin.getPage);
 api.put('/pages/:key', requireAuth, admin.savePage);

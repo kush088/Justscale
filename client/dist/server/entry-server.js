@@ -113,7 +113,15 @@ function Cta({ data }) {
     ] })
   ] }) }) });
 }
-const whatsappUrl = (n) => `https://wa.me/${String(n || "").replace(/\D/g, "")}`;
+function phoneDigits(value) {
+  const raw = String(value || "").trim();
+  const d = raw.replace(/\D/g, "");
+  if (raw.startsWith("+")) return d;
+  if (/^0?[6-9]\d{9}$/.test(d)) return `91${d.slice(-10)}`;
+  return d;
+}
+const telUrl = (n) => `tel:+${phoneDigits(n)}`;
+const whatsappUrl = (n) => `https://wa.me/${phoneDigits(n)}`;
 const Logo = ({ settings = {} }) => (settings == null ? void 0 : settings.logo) ? /* @__PURE__ */ jsx(
   "img",
   {
@@ -270,7 +278,7 @@ function PublicLayout({ global, children }) {
               "a",
               {
                 className: "flex gap-2",
-                href: `tel:${settings.phone}`,
+                href: telUrl(settings.phone),
                 children: [
                   /* @__PURE__ */ jsx(Phone, { size: 16 }),
                   settings.phone
@@ -297,7 +305,7 @@ function PublicLayout({ global, children }) {
           )) })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs("p", { className: "wrap mt-10 border-t border-forest/10 py-6 text-xs text-ink/60", children: [
+      /* @__PURE__ */ jsxs("p", { className: "wrap mt-10 border-t border-forest/10 py-6 text-xs text-ink/70", children: [
         "© ",
         (/* @__PURE__ */ new Date()).getFullYear(),
         " ",
@@ -568,13 +576,16 @@ function About({ data }) {
 function services({ data }) {
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(PageHero, { title: data.page.heading, intro: data.page.description, crumbs: [["Services"]] }),
-    /* @__PURE__ */ jsx("div", { className: "wrap py-16", children: data.services.length ? /* @__PURE__ */ jsx(ServiceGrid, { items: data.services }) : /* @__PURE__ */ jsx("p", { className: "text-center text-ink/60", children: "Services will appear here soon." }) }),
+    /* @__PURE__ */ jsxs("div", { className: "wrap py-16", children: [
+      /* @__PURE__ */ jsx("h2", { className: "sr-only", children: "All services" }),
+      data.services.length ? /* @__PURE__ */ jsx(ServiceGrid, { items: data.services }) : /* @__PURE__ */ jsx("p", { className: "text-center text-ink/70", children: "Services will appear here soon." })
+    ] }),
     /* @__PURE__ */ jsx(Faqs, { items: data.page.faqs }),
     /* @__PURE__ */ jsx(Cta, { data: data.cta })
   ] });
 }
 function service({ data }) {
-  var _a, _b;
+  var _a, _b, _c;
   const s = data.item;
   const list = (title, items) => (items == null ? void 0 : items.length) > 0 && /* @__PURE__ */ jsxs("section", { className: "card", children: [
     /* @__PURE__ */ jsx("h2", { className: "text-xl font-bold", children: title }),
@@ -584,9 +595,9 @@ function service({ data }) {
     ] }, x)) })
   ] });
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx(PageHero, { title: s.title, intro: s.shortDescription, crumbs: [["Services", "/services"], [s.title]], children: /* @__PURE__ */ jsx(SmartLink, { to: "/free-seo-audit", className: "btn-dark mt-8", children: "Get a Free SEO Audit" }) }),
+    /* @__PURE__ */ jsx(PageHero, { title: s.title, intro: s.shortDescription, crumbs: [["Services", "/services"], [((_a = s.seo) == null ? void 0 : _a.breadcrumbTitle) || s.title]], children: /* @__PURE__ */ jsx(SmartLink, { to: "/free-seo-audit", className: "btn-dark mt-8", children: "Get a Free SEO Audit" }) }),
     /* @__PURE__ */ jsxs("article", { className: "wrap max-w-4xl py-14", children: [
-      s.image && /* @__PURE__ */ jsx(Img, { src: s.image, alt: ((_a = s.seo) == null ? void 0 : _a.imageAlt) || s.title, eager: true, className: "mb-8 w-full rounded-3xl object-cover", sizes: "(min-width:900px) 860px, 100vw" }),
+      s.image && /* @__PURE__ */ jsx(Img, { src: s.image, alt: ((_b = s.seo) == null ? void 0 : _b.imageAlt) || s.title, eager: true, className: "mb-8 w-full rounded-3xl object-cover", sizes: "(min-width:900px) 860px, 100vw" }),
       /* @__PURE__ */ jsxs("h2", { className: "text-2xl font-bold", children: [
         "What is ",
         s.title,
@@ -597,17 +608,17 @@ function service({ data }) {
         list("Benefits", s.benefits),
         list("Deliverables", s.deliverables)
       ] }),
-      ((_b = s.process) == null ? void 0 : _b.length) > 0 && /* @__PURE__ */ jsxs("section", { className: "mt-14", children: [
+      ((_c = s.process) == null ? void 0 : _c.length) > 0 && /* @__PURE__ */ jsxs("section", { className: "mt-14", children: [
         /* @__PURE__ */ jsx("h2", { className: "mb-6 text-2xl font-bold", children: "How it works" }),
         /* @__PURE__ */ jsx("ol", { className: "space-y-4", children: s.process.map((p, i) => /* @__PURE__ */ jsxs("li", { className: "card flex gap-4", children: [
-          /* @__PURE__ */ jsx("span", { className: "font-display text-xl font-extrabold text-forest/50", children: String(i + 1).padStart(2, "0") }),
+          /* @__PURE__ */ jsx("span", { className: "font-display text-xl font-extrabold text-forest/80", children: String(i + 1).padStart(2, "0") }),
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("h3", { className: "font-bold", children: p.title }),
             /* @__PURE__ */ jsx("p", { className: "text-sm text-ink/70", children: p.description })
           ] })
         ] }, p.title)) })
       ] }),
-      /* @__PURE__ */ jsxs("p", { className: "mt-10 text-xs text-ink/60", children: [
+      /* @__PURE__ */ jsxs("p", { className: "mt-10 text-xs text-ink/70", children: [
         "Last updated ",
         /* @__PURE__ */ jsx("time", { dateTime: s.updatedAt, children: new Date(s.updatedAt).toISOString().slice(0, 10) })
       ] })
@@ -630,6 +641,7 @@ function projects({ data }) {
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(PageHero, { title: data.page.heading, intro: data.page.description, crumbs: [["Projects"]] }),
     /* @__PURE__ */ jsxs("div", { className: "wrap py-14", children: [
+      /* @__PURE__ */ jsx("h2", { className: "sr-only", children: "All case studies" }),
       cats.length > 0 && /* @__PURE__ */ jsx("div", { className: "mb-8 flex flex-wrap gap-2", children: [["", "All"], ...cats].map(([slug, name]) => /* @__PURE__ */ jsx("button", { onClick: () => setCat(slug), "aria-pressed": cat === slug, className: cat === slug ? "btn-dark !py-2" : "btn-light !py-2", children: name }, slug)) }),
       shown.length ? /* @__PURE__ */ jsx(ProjectGrid, { items: shown }) : /* @__PURE__ */ jsxs("div", { className: "card mx-auto max-w-xl text-center", children: [
         /* @__PURE__ */ jsx("h2", { className: "text-xl font-bold", children: "Case studies are on the way" }),
@@ -648,7 +660,7 @@ const List = ({ title, items }) => (items == null ? void 0 : items.length) ? /* 
   /* @__PURE__ */ jsx("ul", { className: "flex flex-wrap gap-2", children: items.map((x) => /* @__PURE__ */ jsx("li", { className: "chip !py-2 !text-sm", children: x }, x)) })
 ] }) : null;
 function project({ data }) {
-  var _a, _b;
+  var _a, _b, _c;
   const p = data.item;
   const labels = [...new Set([...p.beforeMetrics || [], ...p.afterMetrics || []].map((m2) => m2.label))];
   const value = (list, label) => {
@@ -656,12 +668,12 @@ function project({ data }) {
     return ((_a2 = list == null ? void 0 : list.find((m2) => m2.label === label)) == null ? void 0 : _a2.value) || "—";
   };
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx(PageHero, { title: p.title, intro: p.shortDescription, crumbs: [["Projects", "/projects"], [p.title]], children: /* @__PURE__ */ jsx("dl", { className: "mt-8 flex flex-wrap gap-8", children: [["Client", p.clientName], ["Industry", p.industry], ["Service", p.serviceCategory], ["Duration", p.duration]].filter(([, v]) => v).map(([k, v]) => /* @__PURE__ */ jsxs("div", { children: [
+    /* @__PURE__ */ jsx(PageHero, { title: p.title, intro: p.shortDescription, crumbs: [["Projects", "/projects"], [((_a = p.seo) == null ? void 0 : _a.breadcrumbTitle) || p.title]], children: /* @__PURE__ */ jsx("dl", { className: "mt-8 flex flex-wrap gap-8", children: [["Client", p.clientName], ["Industry", p.industry], ["Service", p.serviceCategory], ["Duration", p.duration]].filter(([, v]) => v).map(([k, v]) => /* @__PURE__ */ jsxs("div", { children: [
       /* @__PURE__ */ jsx("dt", { className: "text-xs uppercase text-ink/50", children: k }),
       /* @__PURE__ */ jsx("dd", { className: "font-semibold", children: v })
     ] }, k)) }) }),
     /* @__PURE__ */ jsxs("article", { className: "wrap max-w-4xl space-y-12 py-14", children: [
-      p.image && /* @__PURE__ */ jsx(Img, { src: p.image, alt: ((_a = p.seo) == null ? void 0 : _a.imageAlt) || p.title, eager: true, className: "w-full rounded-3xl", sizes: "(min-width:900px) 860px, 100vw" }),
+      p.image && /* @__PURE__ */ jsx(Img, { src: p.image, alt: ((_b = p.seo) == null ? void 0 : _b.imageAlt) || p.title, eager: true, className: "w-full rounded-3xl", sizes: "(min-width:900px) 860px, 100vw" }),
       /* @__PURE__ */ jsx(Block, { title: "Project overview", html: p.description }),
       /* @__PURE__ */ jsx(Block, { title: "Client challenge", html: p.challenge }),
       /* @__PURE__ */ jsx(Block, { title: "SEO strategy", html: p.strategy }),
@@ -678,7 +690,7 @@ function project({ data }) {
           ] }, l)) })
         ] }) })
       ] }),
-      ((_b = p.gallery) == null ? void 0 : _b.length) > 0 && /* @__PURE__ */ jsxs("section", { children: [
+      ((_c = p.gallery) == null ? void 0 : _c.length) > 0 && /* @__PURE__ */ jsxs("section", { children: [
         /* @__PURE__ */ jsx("h2", { className: "mb-4 text-2xl font-bold", children: "Screenshots" }),
         /* @__PURE__ */ jsx("div", { className: "grid gap-4 sm:grid-cols-2", children: p.gallery.map((g, i) => /* @__PURE__ */ jsx("a", { href: g, target: "_blank", rel: "noopener noreferrer", children: /* @__PURE__ */ jsx(Img, { src: g, alt: `${p.title} screenshot ${i + 1}`, sizes: "(min-width:640px) 430px, 100vw", className: "w-full rounded-2xl border border-forest/10" }) }, g)) })
       ] }),
@@ -710,6 +722,7 @@ function blog({ data }) {
     ] }) }),
     /* @__PURE__ */ jsxs("div", { className: "wrap py-14", children: [
       /* @__PURE__ */ jsx("nav", { "aria-label": "Categories", className: "mb-8 flex flex-wrap gap-2", children: [{ slug: "", name: "All" }, ...categories].map((c) => /* @__PURE__ */ jsx(Link$1, { to: c.slug ? `/blog?category=${c.slug}` : "/blog", className: filters.category === c.slug ? "btn-dark !py-2" : "btn-light !py-2", children: c.name }, c.slug)) }),
+      /* @__PURE__ */ jsx("h2", { className: "sr-only", children: "Articles" }),
       posts.length ? /* @__PURE__ */ jsx(PostGrid, { items: posts }) : /* @__PURE__ */ jsx("p", { className: "card text-center text-ink/70", children: "No articles found yet." }),
       pages > 1 && /* @__PURE__ */ jsx("nav", { "aria-label": "Pagination", className: "mt-10 flex justify-center gap-2", children: Array.from({ length: pages }, (_, i) => /* @__PURE__ */ jsx(Link$1, { to: url(i + 1), "aria-current": current === i + 1 ? "page" : void 0, className: current === i + 1 ? "btn-dark !px-4 !py-2" : "btn-light !px-4 !py-2", children: i + 1 }, i)) })
     ] })
@@ -727,13 +740,13 @@ function withToc(html = "") {
   return { html: out, toc };
 }
 function ArticleView({ item, shareUrl }) {
-  var _a;
+  var _a, _b;
   const { html, toc } = withToc(item.content);
   const [copied, setCopied] = useState(false);
   const share = (base) => () => window.open(base + encodeURIComponent(shareUrl || window.location.href), "_blank", "noopener,width=600,height=500");
   return /* @__PURE__ */ jsxs("article", { className: "wrap pb-10 pt-32", children: [
     /* @__PURE__ */ jsxs("header", { className: "mx-auto max-w-3xl", children: [
-      /* @__PURE__ */ jsx(Breadcrumbs, { items: [["Blog", "/blog"], [item.title]] }),
+      /* @__PURE__ */ jsx(Breadcrumbs, { items: [["Blog", "/blog"], [((_a = item.seo) == null ? void 0 : _a.breadcrumbTitle) || item.title]] }),
       item.category && /* @__PURE__ */ jsx("span", { className: "chip", children: item.category.name }),
       /* @__PURE__ */ jsx("h1", { className: "mt-4 text-3xl font-extrabold text-forest md:text-5xl", children: item.title }),
       /* @__PURE__ */ jsx("p", { className: "mt-4 text-lg text-ink/70", children: item.excerpt }),
@@ -766,7 +779,7 @@ function ArticleView({ item, shareUrl }) {
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "max-w-3xl", children: [
         /* @__PURE__ */ jsx("div", { className: "prose-js", dangerouslySetInnerHTML: { __html: html } }),
-        ((_a = item.tags) == null ? void 0 : _a.length) > 0 && /* @__PURE__ */ jsx("p", { className: "mt-8 flex flex-wrap gap-2", children: item.tags.map((t) => /* @__PURE__ */ jsxs("a", { href: `/blog?tag=${t.slug}`, className: "chip", children: [
+        ((_b = item.tags) == null ? void 0 : _b.length) > 0 && /* @__PURE__ */ jsx("p", { className: "mt-8 flex flex-wrap gap-2", children: item.tags.map((t) => /* @__PURE__ */ jsxs("a", { href: `/blog?tag=${t.slug}`, className: "chip", children: [
           "#",
           t.name
         ] }, t._id)) }),
@@ -795,6 +808,12 @@ const errorText = (e) => {
   var _a, _b;
   return ((_b = (_a = e.response) == null ? void 0 : _a.data) == null ? void 0 : _b.message) || "Network error. Please try again.";
 };
+function track(event, params = {}) {
+  var _a;
+  if (typeof window === "undefined") return;
+  if (typeof window.gtag === "function") window.gtag("event", event, params);
+  else (_a = window.dataLayer) == null ? void 0 : _a.push({ event, ...params });
+}
 function LeadForm({ type, services: services2 }) {
   const audit2 = type === "audit";
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
@@ -804,6 +823,7 @@ function LeadForm({ type, services: services2 }) {
     setFail("");
     try {
       const { data } = await api.post(audit2 ? "/audit-requests" : "/contact", values);
+      track("generate_lead", { form_type: audit2 ? "seo_audit" : "contact", service: values.service || "not_specified" });
       setDone(data.message);
       reset();
     } catch (e) {
@@ -845,7 +865,7 @@ function LeadForm({ type, services: services2 }) {
       isSubmitting && /* @__PURE__ */ jsx(Loader2, { size: 16, className: "animate-spin" }),
       audit2 ? "Get My Free Audit" : "Send Message"
     ] }),
-    /* @__PURE__ */ jsxs("p", { className: "text-xs text-ink/60 sm:col-span-2", children: [
+    /* @__PURE__ */ jsxs("p", { className: "text-xs text-ink/70 sm:col-span-2", children: [
       "We use these details only to reply to your request. See our ",
       /* @__PURE__ */ jsx("a", { className: "underline", href: "/privacy-policy", children: "Privacy Policy" }),
       "."
@@ -854,7 +874,7 @@ function LeadForm({ type, services: services2 }) {
 }
 function contact({ data, global }) {
   const s = global.settings;
-  const info = [[Mail, s.email, `mailto:${s.email}`], [Phone, s.phone, `tel:${s.phone}`], [MapPin, s.address], [Clock, s.businessHours]].filter(([, v]) => v);
+  const info = [[Mail, s.email, `mailto:${s.email}`], [Phone, s.phone, telUrl(s.phone)], [MapPin, s.address], [Clock, s.businessHours]].filter(([, v]) => v);
   const socials = Object.entries(s.social || {}).filter(([, u]) => /^https?:\/\//.test(u || ""));
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(PageHero, { title: data.page.heading, intro: data.page.description, crumbs: [["Contact Us"]] }),
@@ -862,7 +882,7 @@ function contact({ data, global }) {
       /* @__PURE__ */ jsxs("div", { className: "space-y-4", children: [
         /* @__PURE__ */ jsxs("div", { className: "card", children: [
           /* @__PURE__ */ jsx("h2", { className: "text-xl font-bold", children: s.siteName }),
-          /* @__PURE__ */ jsx("p", { className: "text-sm text-ink/60", children: s.tagline }),
+          /* @__PURE__ */ jsx("p", { className: "text-sm text-ink/70", children: s.tagline }),
           /* @__PURE__ */ jsx("ul", { className: "mt-5 space-y-3 text-sm", children: info.map(([I, v, href]) => /* @__PURE__ */ jsxs("li", { className: "flex gap-3", children: [
             /* @__PURE__ */ jsx(I, { size: 18, className: "shrink-0 text-forest" }),
             href ? /* @__PURE__ */ jsx("a", { href, className: "hover:underline", children: v }) : v
@@ -904,7 +924,7 @@ function audit({ data, global }) {
 }
 function legal({ data }) {
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx(PageHero, { title: data.page.heading, crumbs: [[data.page.heading]], children: /* @__PURE__ */ jsxs("p", { className: "mt-3 text-sm text-ink/60", children: [
+    /* @__PURE__ */ jsx(PageHero, { title: data.page.heading, crumbs: [[data.page.heading]], children: /* @__PURE__ */ jsxs("p", { className: "mt-3 text-sm text-ink/70", children: [
       "Last updated ",
       formatDate(data.updatedAt)
     ] }) }),
@@ -1000,7 +1020,7 @@ function PublicSite({ initial }) {
     /* @__PURE__ */ jsx(Page, { data: view.data, global }, view.key)
   ] });
 }
-const Admin = lazy(() => import("./assets/AdminApp-CUfkPX8w.js"));
+const Admin = lazy(() => import("./assets/AdminApp-Cj35fUNp.js"));
 function App({ initial }) {
   const { pathname } = useLocation();
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {

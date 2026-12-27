@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
+import { siteOrigin } from '../services/site.js';
 import { Admin } from '../models/index.js';
 import { COOKIE, cookieOptions } from '../middleware/auth.js';
 import { HttpError, str, wrap, logActivity } from '../utils/helpers.js';
@@ -64,7 +65,7 @@ export const forgotPassword = wrap(async (req, res) => {
     admin.resetTokenHash = sha(token);
     admin.resetTokenExpires = new Date(Date.now() + 30 * 60000);
     await admin.save();
-    const link = `${env.siteUrl}/admin/reset-password?token=${token}`;
+    const link = `${siteOrigin()}/admin/reset-password?token=${token}`;
     if (mailConfigured()) sendMail({ to: admin.email, subject: 'Reset your JustScale admin password', text: `Use this link within 30 minutes:\n${link}\n\nIf you did not ask for this, ignore this email.` }).catch((e) => console.error('Reset email failed:', e.message));
     else if (!env.prod) console.log(`[dev] Password reset link: ${link}`);
   }

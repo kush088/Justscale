@@ -11,10 +11,7 @@ import {
 
 import { SocialIcon } from '../components/Icon.jsx';
 import { SmartLink } from '../components/ui.jsx';
-
-// WhatsApp URL
-export const whatsappUrl = (n) =>
-  `https://wa.me/${String(n || '').replace(/\D/g, '')}`;
+import { telUrl, whatsappUrl } from '../utils/phone.js';
 
 // Logo Component
 export const Logo = ({ settings = {} }) => (
@@ -255,7 +252,7 @@ export default function PublicLayout({ global, children }) {
                 <li>
                   <a
                     className="flex gap-2"
-                    href={`tel:${settings.phone}`}
+                    href={telUrl(settings.phone)}
                   >
                     <Phone size={16} />
                     {settings.phone}
@@ -296,7 +293,7 @@ export default function PublicLayout({ global, children }) {
         </div>
 
         {/* Copyright */}
-        <p className="wrap mt-10 border-t border-forest/10 py-6 text-xs text-ink/60">
+        <p className="wrap mt-10 border-t border-forest/10 py-6 text-xs text-ink/70">
           © {new Date().getFullYear()} {settings.copyright || 'JustScale'}
         </p>
       </footer>

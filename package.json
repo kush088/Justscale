@@ -14,6 +14,7 @@
     "build": "npm run build -w client",
     "start": "cross-env NODE_ENV=production node server/server.js",
     "seed": "npm run seed -w server",
+    "seo:update": "npm run seo:update -w server --",
     "create-admin": "npm run create-admin -w server",
     "test": "npm test -w server"
   },

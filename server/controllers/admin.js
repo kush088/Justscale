@@ -3,6 +3,9 @@ import { HttpError, wrap, str, escapeRegex, cleanHtml, logActivity } from '../ut
 import { saveImage, removeImage, cloudinaryConfigured } from '../services/media.js';
 import { getAnalytics } from '../services/google.js';
 import { mailConfigured } from '../services/mail.js';
+import { env } from '../config/env.js';
+import { isLocalUrl } from '../services/site.js';
+import { siteHealth, linkTargets } from '../services/seoHealth.js';
 
 /* Media */
 export const listMedia = wrap(async (req, res) => {
@@ -48,6 +51,8 @@ export const saveSingle = (name) => wrap(async (req, res) => {
   if (data.ga4Id && !/^G-[A-Z0-9]{4,20}$/.test(data.ga4Id)) throw new HttpError(400, 'GA4 ID should look like G-XXXXXXXXXX');
   if (data.gtmId && !/^GTM-[A-Z0-9]{4,12}$/.test(data.gtmId)) throw new HttpError(400, 'GTM ID should look like GTM-XXXXXXX');
   if (data.canonicalDomain && !/^https?:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(data.canonicalDomain)) throw new HttpError(400, 'Canonical domain should look like https://justscale.in');
+  if (env.prod && data.canonicalDomain && isLocalUrl(data.canonicalDomain)) throw new HttpError(400, 'Canonical domain cannot be a local address. Use https://justscale.in');
+  if (data.googleHtmlFile && !/^google[a-z0-9]+\.html$/.test(data.googleHtmlFile)) throw new HttpError(400, 'Verification file name should look like google1234abcd.html');
   const item = await singles[name].findOneAndUpdate({ key: 'main' }, data, { upsert: true, returnDocument: 'after', runValidators: true });
   logActivity(req, 'updated', 'settings', name);
   res.json({ item });
@@ -88,6 +93,9 @@ export const duplicateMeta = wrap(async (req, res) => {
   }
   res.json(found);
 });
+
+export const seoHealth = wrap(async (_req, res) => res.json(await siteHealth()));
+export const seoLinks = wrap(async (_req, res) => res.json({ items: await linkTargets() }));
 
 /* Dashboard */
 export const stats = wrap(async (req, res) => {

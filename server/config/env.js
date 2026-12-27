@@ -18,6 +18,8 @@ export const env = {
   jwtSecret: secret || crypto.randomBytes(48).toString('hex'),
   siteUrl: (process.env.SITE_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/$/, ''),
   corsOrigin: process.env.CORS_ORIGIN || '',
+  ga4Id: process.env.GA4_MEASUREMENT_ID || 'G-2T2YWMJ8D6',
+  noindex: process.env.SITE_NOINDEX === 'true',
   cloudinary: {
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,

@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import { env } from '../config/env.js';
 import { Service, BlogCategory, BlogPost, ProjectCategory, PageContent, WebsiteSettings, SEOSettings, Navigation } from '../models/index.js';
+import { isLocalUrl } from '../services/site.js';
 import { slugify } from '../controllers/content.js';
 import { pages } from './pages.js';
 import { services, posts } from './content.js';
@@ -47,7 +48,7 @@ await once(WebsiteSettings, { key: 'main' }, {
 await once(SEOSettings, { key: 'main' }, {
   key: 'main', websiteName: 'JustScale', defaultTitle: 'JustScale | SEO, AEO & GEO for Growing Businesses', titleTemplate: '%s | JustScale',
   defaultDescription: 'JustScale helps businesses improve search visibility, attract qualified traffic and grow through SEO and AI-powered search strategies.',
-  canonicalDomain: env.siteUrl, orgName: 'JustScale', orgDescription: 'Freelance SEO and digital marketing agency.', indexSite: true, language: 'en',
+  canonicalDomain: isLocalUrl(env.siteUrl) ? '' : env.siteUrl, orgName: 'JustScale', orgDescription: 'Freelance SEO and digital marketing agency.', indexSite: true, language: 'en',
 });
 await once(Navigation, { key: 'main' }, {
   key: 'main', ctaLabel: 'Get Free SEO Audit', ctaUrl: '/free-seo-audit',

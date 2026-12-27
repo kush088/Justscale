@@ -54,6 +54,22 @@ await test('robots, sitemap and admin noindex', async () => {
   assert.doesNotMatch(map, /seo-aeo-geo-difference/, 'draft leaked into sitemap');
   assert.match((await call('GET', '/admin/login')).headers.get('x-robots-tag'), /noindex/);
 });
+await test('production addresses are never localhost; bad URLs are not 200', async () => {
+  const home = (await call('GET', '/')).body;
+  assert.match(home, /rel="canonical" href="https:\/\/justscale\.in\/"/);
+  assert.doesNotMatch(home, /localhost/);
+  assert.match(home, /og\/?-?default\.png|og-default\.png/);
+  assert.match(home, /<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-[A-Z0-9]+" nonce=/);
+  assert.equal((home.match(/gtag\('config'/g) || []).length, 1);
+  for (const p of ['/blog?page=99', '/blog?category=nope', '/blog?tag=nope']) assert.equal((await call('GET', p)).status, 404, p);
+  for (const [from, to] of [['/About?x=1', '/about?x=1'], ['/index.html', '/']]) {
+    const r = await call('GET', from);
+    assert.equal(r.status, 301, from);
+    assert.equal(r.headers.get('location'), to);
+  }
+  for (const p of ['/og-default.png', '/logo.png', '/llms.txt']) assert.equal((await call('GET', p)).status, 200, p);
+  assert.doesNotMatch((await call('GET', '/sitemap.xml')).body, /localhost/);
+});
 await test('protected endpoints reject anonymous and cross-site requests', async () => {
   for (const u of ['/api/dashboard', '/api/contact', '/api/media', '/api/services?admin=1', '/api/settings', '/api/redirects', '/api/admins']) assert.equal((await call('GET', u, null, { auth: false })).status, 401, u);
   assert.equal((await call('POST', '/api/services', { title: 'x' }, { auth: false })).status, 401);
@@ -149,6 +165,20 @@ await test('media upload, alt text, in-use protection, delete', async () => {
   const bad = new FormData();
   bad.append('files', new Blob(['<svg onload=alert(1)>'], { type: 'image/png' }), 'x.png');
   assert.equal((await call('POST', '/api/media', bad)).status, 400);
+});
+await test('SEO tools: health report, link targets, verification file, redirect chains', async () => {
+  const health = (await call('GET', '/api/seo/health')).body;
+  assert.ok(health.pages.length > 10, JSON.stringify(health).slice(0, 200));
+  assert.equal(health.domain, 'https://justscale.in');
+  assert.ok((await call('GET', '/api/seo/link-targets')).body.items.some((t) => t.url === '/services/seo'));
+  assert.equal((await call('GET', '/api/seo/health', null, { auth: false })).status, 401);
+  assert.equal((await call('GET', '/google1234abcd.html')).status, 404);
+  assert.equal((await call('PUT', '/api/seo', { canonicalDomain: 'http://localhost:5000' })).status, 400);
+  assert.equal((await call('PUT', '/api/seo', { googleHtmlFile: 'google1234abcd.html' })).status, 200);
+  assert.equal((await call('GET', '/google1234abcd.html')).body, 'google-site-verification: google1234abcd.html');
+  await call('POST', '/api/redirects', { from: '/old-a', to: '/old-b' });
+  await call('POST', '/api/redirects', { from: '/old-b', to: '/about' });
+  assert.equal((await call('GET', '/old-a')).headers.get('location'), '/about');
 });
 await test('editor role is restricted', async () => {
   assert.equal((await call('POST', '/api/admins', { name: 'Ed', email: 'ed@example.com', password: 'EditorPass123', role: 'editor' })).status, 201);

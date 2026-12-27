@@ -10,6 +10,7 @@ export function projects({ data }) {
     <>
       <PageHero title={data.page.heading} intro={data.page.description} crumbs={[['Projects']]} />
       <div className="wrap py-14">
+        <h2 className="sr-only">All case studies</h2>
         {cats.length > 0 && <div className="mb-8 flex flex-wrap gap-2">{[['', 'All'], ...cats].map(([slug, name]) => <button key={slug} onClick={() => setCat(slug)} aria-pressed={cat === slug} className={cat === slug ? 'btn-dark !py-2' : 'btn-light !py-2'}>{name}</button>)}</div>}
         {shown.length ? <ProjectGrid items={shown} /> : <div className="card mx-auto max-w-xl text-center"><h2 className="text-xl font-bold">Case studies are on the way</h2><p className="mt-2 text-ink/70">Only real, approved work is published here.</p></div>}
       </div>
@@ -27,7 +28,7 @@ export function project({ data }) {
   const value = (list, label) => list?.find((m) => m.label === label)?.value || '—';
   return (
     <>
-      <PageHero title={p.title} intro={p.shortDescription} crumbs={[['Projects', '/projects'], [p.title]]}>
+      <PageHero title={p.title} intro={p.shortDescription} crumbs={[['Projects', '/projects'], [p.seo?.breadcrumbTitle || p.title]]}>
         <dl className="mt-8 flex flex-wrap gap-8">{[['Client', p.clientName], ['Industry', p.industry], ['Service', p.serviceCategory], ['Duration', p.duration]].filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-xs uppercase text-ink/50">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
       </PageHero>
       <article className="wrap max-w-4xl space-y-12 py-14">

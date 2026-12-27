@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { Field } from './fields.jsx';
 import SeoPanel from './SeoPanel.jsx';
+import SiteHealth from './SiteHealth.jsx';
 import api, { errorText } from '../services/api.js';
 import { LoadError, Skeleton, Title, useLoad, useUI } from './ui.jsx';
 
@@ -15,8 +16,8 @@ const SETTINGS = {
   footer: ['Footer Settings', 'settings', [f('footerAbout', 'Footer description', { type: 'textarea' }), f('copyright', 'Copyright line'), f('footerLinks', 'Extra footer links', { type: 'repeater', columns: links })]],
   navigation: ['Navigation Menu', 'navigation', [f('items', 'Menu items', { type: 'repeater', columns: [...links, ['enabled', 'Visible', 'checkbox']] }), f('ctaLabel', 'Button label', { half: true }), f('ctaUrl', 'Button link', { half: true })]],
   seo: ['Global SEO Settings', 'seo', [f('websiteName', 'Website name', { half: true }), f('canonicalDomain', 'Canonical domain', { half: true, help: 'e.g. https://justscale.in' }), f('defaultTitle', 'Default SEO title'), f('titleTemplate', 'SEO title template', { help: '%s is replaced by the page name.' }), f('defaultDescription', 'Default meta description', { type: 'textarea' }), f('defaultImage', 'Default social sharing image', { type: 'image' }),
-    f('googleVerification', 'Google Search Console verification code', { half: true }), f('bingVerification', 'Bing Webmaster verification code', { half: true }), f('ga4Id', 'GA4 measurement ID', { half: true }), f('gtmId', 'Google Tag Manager ID', { half: true, help: 'Do not also configure the same GA4 tag inside GTM.' }),
-    f('orgName', 'Organization name', { half: true }), f('orgLogo', 'Organization logo', { type: 'image', half: true }), f('orgDescription', 'Organization description', { type: 'textarea' }), f('orgEmail', 'Business email', { half: true }), f('orgPhone', 'Business phone', { half: true }), f('orgAddress', 'Business address'), f('socialProfiles', 'Social media profile URLs', { type: 'list' }),
+    f('googleVerification', 'Google Search Console verification code', { half: true }), f('bingVerification', 'Bing Webmaster verification code', { half: true }), f('googleHtmlFile', 'Google verification HTML file name', { half: true, help: 'e.g. google1234abcd.html (only for the HTML file method)' }), f('ga4Id', 'GA4 measurement ID', { half: true }), f('gtmId', 'Google Tag Manager ID', { half: true, help: 'Do not also configure the same GA4 tag inside GTM.' }),
+    f('orgName', 'Organization name', { half: true }), f('orgLogo', 'Organization logo', { type: 'image', half: true }), f('orgDescription', 'Organization description', { type: 'textarea' }), f('orgEmail', 'Business email', { half: true }), f('orgPhone', 'Business phone', { half: true }), f('orgAddress', 'Business address', { help: 'Only a real address. Adding one turns on local business structured data.' }), f('areaServed', 'Areas served', { help: 'Comma separated, e.g. Gujarat, India' }), f('socialProfiles', 'Social media profile URLs', { type: 'list' }),
     f('indexSite', 'Default indexing', { type: 'checkbox', hint: 'Allow search engines to index the site', half: true }), f('language', 'Default language code', { half: true })]],
 };
 
@@ -38,10 +39,13 @@ export function SettingsPage({ kind }) {
   if (error) return <LoadError error={error} reload={reload} />;
   if (!data) return <Skeleton />;
   return (
+    <>
     <form onSubmit={handleSubmit(save)}>
       <Title text={title}><button className="abtn-dark" disabled={isSubmitting}>{isSubmitting ? 'Saving…' : 'Save changes'}</button></Title>
       <div className="acard grid gap-4 md:grid-cols-2">{fields.map((fd) => <Controller key={fd.name} name={fd.name} control={control} render={({ field }) => <Field field={fd} value={field.value} onChange={field.onChange} />} />)}</div>
     </form>
+    {kind === 'seo' && <SiteHealth />}
+    </>
   );
 }
 

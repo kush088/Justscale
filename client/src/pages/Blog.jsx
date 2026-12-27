@@ -20,6 +20,7 @@ export function blog({ data }) {
         <nav aria-label="Categories" className="mb-8 flex flex-wrap gap-2">
           {[{ slug: '', name: 'All' }, ...categories].map((c) => <Link key={c.slug} to={c.slug ? `/blog?category=${c.slug}` : '/blog'} className={filters.category === c.slug ? 'btn-dark !py-2' : 'btn-light !py-2'}>{c.name}</Link>)}
         </nav>
+        <h2 className="sr-only">Articles</h2>
         {posts.length ? <PostGrid items={posts} /> : <p className="card text-center text-ink/70">No articles found yet.</p>}
         {pages > 1 && <nav aria-label="Pagination" className="mt-10 flex justify-center gap-2">{Array.from({ length: pages }, (_, i) => <Link key={i} to={url(i + 1)} aria-current={current === i + 1 ? 'page' : undefined} className={current === i + 1 ? 'btn-dark !px-4 !py-2' : 'btn-light !px-4 !py-2'}>{i + 1}</Link>)}</nav>}
       </div>

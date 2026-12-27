@@ -6,6 +6,8 @@ export default model('SEOSettings', new Schema({
   googleVerification: String, bingVerification: String, ga4Id: String, gtmId: String,
   orgName: String, orgLogo: String, orgDescription: String, orgEmail: String, orgPhone: String, orgAddress: String,
   socialProfiles: [String],
+  areaServed: { type: String, default: 'Gujarat, India' },
+  googleHtmlFile: String,
   indexSite: { type: Boolean, default: true },
   language: { type: String, default: 'en' },
 }, { timestamps: true }));

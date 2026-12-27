@@ -24,7 +24,7 @@ export default function ArticleView({ item, shareUrl }) {
   return (
     <article className="wrap pb-10 pt-32">
       <header className="mx-auto max-w-3xl">
-        <Breadcrumbs items={[['Blog', '/blog'], [item.title]]} />
+        <Breadcrumbs items={[['Blog', '/blog'], [item.seo?.breadcrumbTitle || item.title]]} />
         {item.category && <span className="chip">{item.category.name}</span>}
         <h1 className="mt-4 text-3xl font-extrabold text-forest md:text-5xl">{item.title}</h1>
         <p className="mt-4 text-lg text-ink/70">{item.excerpt}</p>

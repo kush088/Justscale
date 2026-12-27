@@ -7,6 +7,7 @@
     "dev": "node --watch-path=server.js --watch-path=app.js --watch-path=config --watch-path=controllers --watch-path=models --watch-path=routes --watch-path=middleware --watch-path=services --watch-path=utils --watch-path=validators server.js",
     "start": "node server.js",
     "seed": "node seeds/seed.js",
+    "seo:update": "node seeds/seoUpdate.js",
     "create-admin": "node seeds/createAdmin.js",
     "test": "node tests/smoke.js"
   },

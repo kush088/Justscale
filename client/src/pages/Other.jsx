@@ -3,12 +3,12 @@ import { CheckCircle2, Mail, Phone, MapPin, Clock, MessageCircle } from 'lucide-
 import LeadForm from '../components/LeadForm.jsx';
 import { SocialIcon } from '../components/Icon.jsx';
 import { Faqs, PageHero } from '../components/ui.jsx';
-import { whatsappUrl } from '../layouts/PublicLayout.jsx';
+import { telUrl, whatsappUrl } from '../utils/phone.js';
 import { formatDate } from '../utils/images.js';
 
 export function contact({ data, global }) {
   const s = global.settings;
-  const info = [[Mail, s.email, `mailto:${s.email}`], [Phone, s.phone, `tel:${s.phone}`], [MapPin, s.address], [Clock, s.businessHours]].filter(([, v]) => v);
+  const info = [[Mail, s.email, `mailto:${s.email}`], [Phone, s.phone, telUrl(s.phone)], [MapPin, s.address], [Clock, s.businessHours]].filter(([, v]) => v);
   const socials = Object.entries(s.social || {}).filter(([, u]) => /^https?:\/\//.test(u || ''));
   return (
     <>
@@ -16,7 +16,7 @@ export function contact({ data, global }) {
       <div className="wrap grid gap-8 py-14 lg:grid-cols-[1fr_1.6fr]">
         <div className="space-y-4">
           <div className="card">
-            <h2 className="text-xl font-bold">{s.siteName}</h2><p className="text-sm text-ink/60">{s.tagline}</p>
+            <h2 className="text-xl font-bold">{s.siteName}</h2><p className="text-sm text-ink/70">{s.tagline}</p>
             <ul className="mt-5 space-y-3 text-sm">{info.map(([I, v, href]) => <li key={v} className="flex gap-3"><I size={18} className="shrink-0 text-forest" />{href ? <a href={href} className="hover:underline">{v}</a> : v}</li>)}</ul>
             {!info.length && <p className="mt-4 text-sm text-ink/70">Use the form and we will reply by email.</p>}
             {s.whatsapp && <a href={whatsappUrl(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn-dark mt-6 w-full"><MessageCircle size={16} />Chat on WhatsApp</a>}
@@ -46,7 +46,7 @@ export function audit({ data, global }) {
 export function legal({ data }) {
   return (
     <>
-      <PageHero title={data.page.heading} crumbs={[[data.page.heading]]}><p className="mt-3 text-sm text-ink/60">Last updated {formatDate(data.updatedAt)}</p></PageHero>
+      <PageHero title={data.page.heading} crumbs={[[data.page.heading]]}><p className="mt-3 text-sm text-ink/70">Last updated {formatDate(data.updatedAt)}</p></PageHero>
       <div className="prose-js wrap max-w-3xl py-10" dangerouslySetInnerHTML={{ __html: data.page.content || '' }} />
     </>
   );

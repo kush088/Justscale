@@ -1,5 +1,6 @@
 import { ContactInquiry, AuditRequest, LEAD_STATUSES } from '../models/index.js';
 import { env } from '../config/env.js';
+import { siteOrigin } from '../services/site.js';
 import { HttpError, wrap, str, escapeRegex, logActivity } from '../utils/helpers.js';
 import { contactSchema, auditSchema } from '../validators/index.js';
 import { sendMail } from '../services/mail.js';
@@ -15,7 +16,7 @@ export const submit = (type) => wrap(async (req, res) => {
   // The lead is already saved, so an email problem must not fail the request.
   sendMail({
     to: env.adminEmail, replyTo: data.email, subject: `New ${label} from ${data.name}`,
-    text: `${Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nManage: ${env.siteUrl}/admin/dashboard`,
+    text: `${Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nManage: ${siteOrigin()}/admin/dashboard`,
   }).catch((e) => console.error('Notification email failed:', e.message));
   res.status(201).json({ message: type === 'audit' ? 'Thank you! Your audit request has been received. We will be in touch soon.' : 'Thank you! Your message has been sent.' });
 });

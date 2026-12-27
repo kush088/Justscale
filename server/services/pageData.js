@@ -37,6 +37,7 @@ export async function getPageData(pathname, query = {}, global) {
   const parts = pathname.split('/').filter(Boolean);
   const [section, slug] = parts;
   if (parts.length > 2) return notFound();
+  const label = (item) => item.seo?.breadcrumbTitle || item.title;
 
   if (!section) {
     const page = await pageDoc('home');
@@ -54,7 +55,8 @@ export async function getPageData(pathname, query = {}, global) {
     const cta = route === 'about' ? (await pageDoc('cta')).data : undefined;
     return ok(route, { page: page.data, cta, updatedAt: page.updatedAt }, {
       name, seo: page.seo, description: page.data.description || page.data.intro, faqs: page.data.faqs,
-      breadcrumbs: crumbs({ name, path: pathname }), dates: { modified: page.updatedAt },
+      pageType: { about: 'AboutPage', contact: 'ContactPage' }[section],
+      breadcrumbs: crumbs({ name: page.seo?.breadcrumbTitle || name, path: pathname }), dates: { modified: page.updatedAt },
     });
   }
 
@@ -62,14 +64,17 @@ export async function getPageData(pathname, query = {}, global) {
     if (!slug) {
       const page = await pageDoc('services');
       const [sv, cta] = await Promise.all([services(), pageDoc('cta')]);
-      return ok('services', { page: page.data, services: sv, cta: cta.data }, { name: 'Services', seo: page.seo, description: page.data.description, faqs: page.data.faqs, breadcrumbs: crumbs({ name: 'Services', path: '/services' }) });
+      return ok('services', { page: page.data, services: sv, cta: cta.data }, { name: 'Services', seo: page.seo, pageType: 'CollectionPage', description: page.data.description, faqs: page.data.faqs, breadcrumbs: crumbs({ name: 'Services', path: '/services' }) });
     }
     const item = await Service.findOne({ slug, ...published }).lean();
     if (!item) return notFound();
-    const [others, cta] = await Promise.all([Service.find({ ...published, _id: { $ne: item._id } }).sort({ order: 1 }).limit(3).select(CARD).lean(), pageDoc('cta')]);
+    const [all, cta] = await Promise.all([services(), pageDoc('cta')]);
+    // The three services after this one, so every service page receives internal links.
+    const at = all.findIndex((x) => String(x._id) === String(item._id));
+    const others = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 3);
     return ok('service', { item, related: others, cta: cta.data }, {
       name: item.title, seo: item.seo, description: item.shortDescription, image: item.image, faqs: item.faqs,
-      breadcrumbs: crumbs({ name: 'Services', path: '/services' }, { name: item.title, path: pathname }),
+      breadcrumbs: crumbs({ name: 'Services', path: '/services' }, { name: label(item), path: pathname }),
       dates: { published: item.createdAt, modified: item.updatedAt },
       schemas: [({ orgId, canonical, desc }) => ({ '@type': 'Service', name: item.title, description: desc, url: canonical, provider: { '@id': orgId } })],
     });
@@ -79,15 +84,16 @@ export async function getPageData(pathname, query = {}, global) {
     if (!slug) {
       const page = await pageDoc('projects');
       const [pr, cta] = await Promise.all([projects(), pageDoc('cta')]);
-      return ok('projects', { page: page.data, projects: pr, cta: cta.data }, { name: 'Projects', seo: page.seo, description: page.data.description, breadcrumbs: crumbs({ name: 'Projects', path: '/projects' }) });
+      return ok('projects', { page: page.data, projects: pr, cta: cta.data }, { name: 'Projects', seo: page.seo, pageType: 'CollectionPage', description: page.data.description, breadcrumbs: crumbs({ name: 'Projects', path: '/projects' }) });
     }
     const item = await Project.findOne({ slug, ...published }).populate({ path: 'testimonial', match: published }).populate('category').lean();
     if (!item) return notFound();
     const cta = (await pageDoc('cta')).data;
     return ok('project', { item, cta }, {
       name: item.title, seo: item.seo, description: item.shortDescription, image: item.image, type: 'article',
-      breadcrumbs: crumbs({ name: 'Projects', path: '/projects' }, { name: item.title, path: pathname }),
+      breadcrumbs: crumbs({ name: 'Projects', path: '/projects' }, { name: label(item), path: pathname }),
       dates: { published: item.createdAt, modified: item.updatedAt },
+      schemas: [({ abs, orgId, canonical, desc }) => ({ '@type': 'Article', headline: item.title, description: desc, image: abs(item.image), datePublished: item.createdAt, dateModified: item.updatedAt, mainEntityOfPage: canonical, author: { '@id': orgId }, publisher: { '@id': orgId } })],
     });
   }
 
@@ -105,13 +111,17 @@ export async function getPageData(pathname, query = {}, global) {
       const current = Math.max(1, parseInt(query.page, 10) || 1);
       const [list, total] = await Promise.all([posts(filter, 9, (current - 1) * 9), BlogPost.countDocuments({ ...publicFilter('blog'), ...filter })]);
       const filtered = Boolean(q || query.tag);
+      // Unknown categories, tags and page numbers are real 404s, not empty 200 pages.
+      const lastPage = Math.max(1, Math.ceil(total / 9));
+      if ((query.category && !cat) || (query.tag && !tag) || current > lastPage) return notFound();
+      const heading = cat ? `${cat.name} articles` : 'Blog';
       const qs = new URLSearchParams();
       if (cat) qs.set('category', cat.slug);
       if (current > 1) qs.set('page', current);
       const canonicalPath = qs.toString() ? `/blog?${qs}` : undefined;
       return ok('blog', { page: page.data, posts: list, categories, current, pages: Math.max(1, Math.ceil(total / 9)), filters: { category: cat?.slug || '', tag: tag?.slug || '', q } }, {
-        name: cat ? `${cat.name} articles` : 'Blog', seo: { ...page.seo, ...(cat ? { title: undefined, description: undefined } : {}), ...(canonicalPath ? { canonical: canonicalPath } : {}) },
-        description: cat?.description || page.data.description, noindex: filtered, breadcrumbs: crumbs({ name: 'Blog', path: '/blog' }),
+        name: current > 1 ? `${heading} - page ${current}` : heading, pageType: 'CollectionPage', seo: { ...page.seo, ...(cat || current > 1 ? { title: undefined, description: undefined } : {}), ...(canonicalPath ? { canonical: canonicalPath } : {}) },
+        description: cat ? cat.description || `${cat.name} articles and practical guides from JustScale.` : current > 1 ? `Page ${current} of JustScale articles on search and digital marketing.` : page.data.description, noindex: filtered, breadcrumbs: crumbs({ name: 'Blog', path: '/blog' }),
       });
     }
     const item = await BlogPost.findOne({ slug, ...publicFilter('blog') }).populate('category tags').lean();
@@ -121,7 +131,7 @@ export async function getPageData(pathname, query = {}, global) {
     const cta = (await pageDoc('cta')).data;
     return ok('article', { item: { ...item, readingTime: readingTime(item.content) }, related, cta }, {
       name: item.title, seo: { imageAlt: item.imageAlt, ...item.seo }, description: item.excerpt, image: item.image, type: 'article', faqs: item.faqs,
-      breadcrumbs: crumbs({ name: 'Blog', path: '/blog' }, { name: item.title, path: pathname }),
+      breadcrumbs: crumbs({ name: 'Blog', path: '/blog' }, { name: label(item), path: pathname }),
       dates: { published: item.publishedAt, modified: item.updatedAt },
       schemas: [
         ({ abs, orgId, canonical, desc }) => ({

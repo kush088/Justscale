@@ -5,7 +5,9 @@ import App from './App.jsx';
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import './index.css';
+import { trackClicks } from './utils/track.js';
 
+trackClicks();
 const root = document.getElementById('root');
 const state = window.__STATE__;
 const app = <React.StrictMode><BrowserRouter><App initial={state} /></BrowserRouter></React.StrictMode>;

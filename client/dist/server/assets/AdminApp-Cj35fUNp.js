@@ -696,9 +696,10 @@ const FIELDS = [
   { name: "title", label: "SEO title" },
   { name: "description", label: "Meta description", type: "textarea" },
   { name: "focusKeyword", label: "Focus keyword", half: true },
-  { name: "keywords", label: "Additional keywords", half: true },
+  { name: "keywords", label: "Secondary keywords", help: "For your planning. Not published on the page.", half: true },
   { name: "canonical", label: "Canonical URL", help: "Leave empty to use this page’s own URL." },
-  { name: "imageAlt", label: "Image alt text" },
+  { name: "breadcrumbTitle", label: "Breadcrumb title", help: "Short name shown in breadcrumbs. Leave empty to use the page title.", half: true },
+  { name: "imageAlt", label: "Image alt text", half: true },
   { name: "ogTitle", label: "Open Graph title", half: true },
   { name: "ogDescription", label: "Open Graph description", half: true },
   { name: "ogImage", label: "Open Graph / social image", type: "image" },
@@ -710,10 +711,28 @@ const FIELDS = [
   { name: "nofollow", label: "Links", type: "checkbox", hint: "Do not follow links (nofollow)", half: true },
   { name: "schemaEnabled", label: "Structured data", type: "checkbox", hint: "Output JSON-LD for this page" }
 ];
+const LIMITS = { title: [30, 60], description: [120, 160] };
+function Counter({ value = "", range: [min, max] }) {
+  const n = value.length;
+  return /* @__PURE__ */ jsxs("p", { className: `mt-1 text-xs ${n >= min && n <= max ? "text-green-700" : "text-orange-600"}`, "aria-live": "polite", children: [
+    n,
+    " characters (aim for ",
+    min,
+    "–",
+    max,
+    ")"
+  ] });
+}
 const clip = (s, n) => s.length > n ? `${s.slice(0, n - 1)}…` : s;
-function SeoPanel({ seo = {}, onChange, path, fallbackTitle = "", fallbackDescription = "", html, image, imageAlt, id, minWords }) {
+function SeoPanel({ seo = {}, onChange, path, fallbackTitle = "", fallbackDescription = "", html, image, imageAlt, id, minWords, publishedAt, updatedAt }) {
+  var _a;
   const [mobile, setMobile] = useState(false);
   const [duplicates, setDup] = useState({});
+  const [targets, setTargets] = useState([]);
+  useEffect(() => {
+    api.get("/seo/link-targets").then((r) => setTargets(r.data.items)).catch(() => {
+    });
+  }, []);
   const title = seo.title || (fallbackTitle ? `${fallbackTitle} | JustScale` : "");
   const description = seo.description || fallbackDescription;
   useEffect(() => {
@@ -724,11 +743,38 @@ function SeoPanel({ seo = {}, onChange, path, fallbackTitle = "", fallbackDescri
   const result = analyze({ seoTitle: title, description, keyword: seo.focusKeyword, slug: path, html, hasImage: !!image, imageAlt: imageAlt || seo.imageAlt, duplicates, minWords });
   const url = seo.canonical && /^https?:/.test(seo.canonical) ? seo.canonical : `${window.location.origin}${seo.canonical || path}`;
   const social = seo.ogImage || image;
+  const blockers = result.checks.filter((c) => c.level === "bad");
+  const readiness = seo.noindex ? "Hidden from search (noindex)" : !title || !description || ((_a = duplicates.title) == null ? void 0 : _a.length) ? "Not ready: fix the title or description first" : blockers.length ? `Can publish, ${blockers.length} item(s) to improve` : "Ready";
+  const text = String(html || "").replace(/<[^>]*>/g, " ").toLowerCase();
+  const suggestions = targets.filter((t2) => t2.url !== path && !String(html || "").includes(`href="${t2.url}"`)).map((t2) => ({ ...t2, hits: `${t2.title} ${t2.keyword}`.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["and", "the", "for"].includes(w) && text.includes(w)).length })).filter((t2) => t2.hits > 0).sort((a, b) => b.hits - a.hits).slice(0, 5);
+  const day = (d) => d ? new Date(d).toLocaleDateString("en-IN") : "not yet";
   const colour = { good: "bg-green-600", warn: "bg-orange-500", bad: "bg-red-600" };
   const names = { good: "Good", warn: "Needs improvement", bad: "Critical" };
   return /* @__PURE__ */ jsxs("section", { className: "acard mt-5", children: [
-    /* @__PURE__ */ jsx("h2", { className: "mb-4 text-lg font-bold", children: "Search engine optimisation" }),
-    /* @__PURE__ */ jsx("div", { className: "grid gap-4 md:grid-cols-2", children: FIELDS.map((f2) => /* @__PURE__ */ jsx(Field, { field: f2, value: f2.name === "schemaEnabled" ? seo.schemaEnabled !== false : seo[f2.name], onChange: (v) => onChange({ ...seo, [f2.name]: v }) }, f2.name)) }),
+    /* @__PURE__ */ jsx("h2", { className: "mb-1 text-lg font-bold", children: "Search engine optimisation" }),
+    /* @__PURE__ */ jsxs("p", { className: "mb-4 text-sm", children: [
+      /* @__PURE__ */ jsx("b", { children: "SEO readiness:" }),
+      " ",
+      readiness,
+      (publishedAt || updatedAt) && /* @__PURE__ */ jsxs("span", { className: "block text-xs text-ink/60", children: [
+        "Published: ",
+        day(publishedAt),
+        " · Last updated: ",
+        day(updatedAt)
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "grid gap-4 md:grid-cols-2", children: FIELDS.map((f2) => /* @__PURE__ */ jsxs("div", { className: f2.half ? "" : "md:col-span-2", children: [
+      /* @__PURE__ */ jsx(Field, { field: { ...f2, half: true }, value: f2.name === "schemaEnabled" ? seo.schemaEnabled !== false : seo[f2.name], onChange: (v) => onChange({ ...seo, [f2.name]: v }) }),
+      LIMITS[f2.name] && /* @__PURE__ */ jsx(Counter, { value: seo[f2.name], range: LIMITS[f2.name] })
+    ] }, f2.name)) }),
+    suggestions.length > 0 && /* @__PURE__ */ jsxs("div", { className: "mt-6", children: [
+      /* @__PURE__ */ jsx("h3", { className: "font-bold", children: "Internal linking suggestions" }),
+      /* @__PURE__ */ jsx("ul", { className: "mt-2 space-y-1 text-sm", children: suggestions.map((t2) => /* @__PURE__ */ jsxs("li", { children: [
+        t2.title,
+        " ",
+        /* @__PURE__ */ jsx("code", { className: "rounded bg-mint px-1", children: t2.url })
+      ] }, t2.url)) })
+    ] }),
     /* @__PURE__ */ jsxs("div", { className: "mt-8 grid gap-6 lg:grid-cols-2", children: [
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsxs("div", { className: "mb-2 flex items-center gap-2", children: [
@@ -922,7 +968,7 @@ function ResourceForm({ name }) {
     } }, f2.name)) }),
     cfg.seo && /* @__PURE__ */ jsx(Controller, { name: "seo", control, render: ({ field }) => {
       var _a;
-      return /* @__PURE__ */ jsx(SeoPanel, { seo: field.value || {}, onChange: field.onChange, path: cfg.path + (v.slug || (v.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")), fallbackTitle: v.title, fallbackDescription: v.shortDescription || v.excerpt || "", html: html || "", image: v.image, imageAlt: v.imageAlt || ((_a = field.value) == null ? void 0 : _a.imageAlt) || "", id: isNew ? "" : id, minWords: cfg.minWords });
+      return /* @__PURE__ */ jsx(SeoPanel, { seo: field.value || {}, onChange: field.onChange, path: cfg.path + (v.slug || (v.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")), fallbackTitle: v.title, fallbackDescription: v.shortDescription || v.excerpt || "", html: html || "", image: v.image, imageAlt: v.imageAlt || ((_a = field.value) == null ? void 0 : _a.imageAlt) || "", id: isNew ? "" : id, minWords: cfg.minWords, publishedAt: v.publishedAt || (v.status === "published" ? v.createdAt : null), updatedAt: v.updatedAt });
     } }),
     /* @__PURE__ */ jsx("div", { className: "mt-4 text-right", children: /* @__PURE__ */ jsx("button", { className: "abtn-dark", disabled: isSubmitting, children: isSubmitting ? "Saving…" : "Save" }) }),
     preview && /* @__PURE__ */ jsx(Modal, { wide: true, title: "Article preview", onClose: () => setPreview(false), children: /* @__PURE__ */ jsx("div", { className: "-mt-24", children: /* @__PURE__ */ jsx(ArticleView, { item: { ...v, tags: [], category: null, publishedAt: v.publishedAt || /* @__PURE__ */ new Date(), updatedAt: /* @__PURE__ */ new Date(), faqs: (v.faqs || []).filter((f2) => f2.question), authorName: v.authorName || "JustScale" } }) }) })
@@ -1024,6 +1070,53 @@ function Leads({ base, title, onRead }) {
     ] })
   ] });
 }
+function SiteHealth() {
+  const [report, setReport] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const run = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      setReport((await api.get("/seo/health")).data);
+    } catch (e) {
+      setError(errorText(e));
+    }
+    setBusy(false);
+  };
+  const bad = (report == null ? void 0 : report.pages.filter((p) => p.issues.length)) || [];
+  return /* @__PURE__ */ jsxs("section", { className: "acard mt-5", children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsx("h2", { className: "text-lg font-bold", children: "Site SEO health" }),
+      /* @__PURE__ */ jsx("button", { type: "button", className: "abtn-dark", onClick: run, disabled: busy, children: busy ? "Checking…" : "Check all pages" })
+    ] }),
+    error && /* @__PURE__ */ jsx("p", { className: "err", role: "alert", children: error }),
+    report && /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsxs("p", { className: "mt-3 text-sm", children: [
+        "Public address: ",
+        /* @__PURE__ */ jsx("b", { children: report.domain }),
+        ". ",
+        report.pages.length,
+        " published pages checked, ",
+        bad.length,
+        " with something to review."
+      ] }),
+      report.warnings.length > 0 && /* @__PURE__ */ jsx("ul", { className: "mt-3 list-disc pl-5 text-sm text-orange-700", children: report.warnings.map((w) => /* @__PURE__ */ jsx("li", { children: w }, w)) }),
+      bad.length > 0 && /* @__PURE__ */ jsx("div", { className: "mt-4 overflow-x-auto", children: /* @__PURE__ */ jsxs("table", { className: "w-full text-left text-sm", children: [
+        /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", { className: "bg-paper", children: [
+          /* @__PURE__ */ jsx("th", { className: "p-2", children: "Page" }),
+          /* @__PURE__ */ jsx("th", { className: "p-2", children: "Title" }),
+          /* @__PURE__ */ jsx("th", { className: "p-2", children: "To review" })
+        ] }) }),
+        /* @__PURE__ */ jsx("tbody", { children: bad.map((p) => /* @__PURE__ */ jsxs("tr", { className: "border-t border-forest/5", children: [
+          /* @__PURE__ */ jsx("td", { className: "p-2", children: /* @__PURE__ */ jsx("a", { className: "underline", href: p.path, target: "_blank", rel: "noopener noreferrer", children: p.path }) }),
+          /* @__PURE__ */ jsx("td", { className: "p-2", children: p.title }),
+          /* @__PURE__ */ jsx("td", { className: "p-2", children: p.issues.join(", ") })
+        ] }, p.path)) })
+      ] }) })
+    ] })
+  ] });
+}
 const f = (name, label, extra = {}) => ({ name, label, ...extra });
 const links = [["label", "Label"], ["url", "URL (/page or https://…)"]];
 const titled = [["title", "Title"], ["description", "Description", "textarea"]];
@@ -1041,6 +1134,7 @@ const SETTINGS = {
     f("defaultImage", "Default social sharing image", { type: "image" }),
     f("googleVerification", "Google Search Console verification code", { half: true }),
     f("bingVerification", "Bing Webmaster verification code", { half: true }),
+    f("googleHtmlFile", "Google verification HTML file name", { half: true, help: "e.g. google1234abcd.html (only for the HTML file method)" }),
     f("ga4Id", "GA4 measurement ID", { half: true }),
     f("gtmId", "Google Tag Manager ID", { half: true, help: "Do not also configure the same GA4 tag inside GTM." }),
     f("orgName", "Organization name", { half: true }),
@@ -1048,7 +1142,8 @@ const SETTINGS = {
     f("orgDescription", "Organization description", { type: "textarea" }),
     f("orgEmail", "Business email", { half: true }),
     f("orgPhone", "Business phone", { half: true }),
-    f("orgAddress", "Business address"),
+    f("orgAddress", "Business address", { help: "Only a real address. Adding one turns on local business structured data." }),
+    f("areaServed", "Areas served", { help: "Comma separated, e.g. Gujarat, India" }),
     f("socialProfiles", "Social media profile URLs", { type: "list" }),
     f("indexSite", "Default indexing", { type: "checkbox", hint: "Allow search engines to index the site", half: true }),
     f("language", "Default language code", { half: true })
@@ -1075,9 +1170,12 @@ function SettingsPage({ kind }) {
   };
   if (error) return /* @__PURE__ */ jsx(LoadError, { error, reload });
   if (!data) return /* @__PURE__ */ jsx(Skeleton, {});
-  return /* @__PURE__ */ jsxs("form", { onSubmit: handleSubmit(save), children: [
-    /* @__PURE__ */ jsx(Title, { text: title, children: /* @__PURE__ */ jsx("button", { className: "abtn-dark", disabled: isSubmitting, children: isSubmitting ? "Saving…" : "Save changes" }) }),
-    /* @__PURE__ */ jsx("div", { className: "acard grid gap-4 md:grid-cols-2", children: fields.map((fd) => /* @__PURE__ */ jsx(Controller, { name: fd.name, control, render: ({ field }) => /* @__PURE__ */ jsx(Field, { field: fd, value: field.value, onChange: field.onChange }) }, fd.name)) })
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsxs("form", { onSubmit: handleSubmit(save), children: [
+      /* @__PURE__ */ jsx(Title, { text: title, children: /* @__PURE__ */ jsx("button", { className: "abtn-dark", disabled: isSubmitting, children: isSubmitting ? "Saving…" : "Save changes" }) }),
+      /* @__PURE__ */ jsx("div", { className: "acard grid gap-4 md:grid-cols-2", children: fields.map((fd) => /* @__PURE__ */ jsx(Controller, { name: fd.name, control, render: ({ field }) => /* @__PURE__ */ jsx(Field, { field: fd, value: field.value, onChange: field.onChange }) }, fd.name)) })
+    ] }),
+    kind === "seo" && /* @__PURE__ */ jsx(SiteHealth, {})
   ] });
 }
 const PAGE_FIELDS = {

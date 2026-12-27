@@ -10,6 +10,7 @@ export const seoSchema = new Schema({
   noindex: { type: Boolean, default: false },
   nofollow: { type: Boolean, default: false },
   imageAlt: String,
+  breadcrumbTitle: String,
   schemaEnabled: { type: Boolean, default: true },
 }, { _id: false });
 

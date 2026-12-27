@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import api, { errorText } from '../services/api.js';
+import { track } from '../utils/track.js';
 
 export default function LeadForm({ type, services }) {
   const audit = type === 'audit';
@@ -12,6 +13,8 @@ export default function LeadForm({ type, services }) {
     setFail('');
     try {
       const { data } = await api.post(audit ? '/audit-requests' : '/contact', values);
+      // Counted only after the server has saved the lead. No personal details are sent.
+      track('generate_lead', { form_type: audit ? 'seo_audit' : 'contact', service: values.service || 'not_specified' });
       setDone(data.message);
       reset();
     } catch (e) { setFail(errorText(e)); }
@@ -46,7 +49,7 @@ export default function LeadForm({ type, services }) {
       <input type="text" tabIndex="-1" autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" {...register('company_url_hp')} />
       {fail && <p className="err sm:col-span-2" role="alert">{fail}</p>}
       <button className="btn-dark sm:col-span-2" disabled={isSubmitting}>{isSubmitting && <Loader2 size={16} className="animate-spin" />}{audit ? 'Get My Free Audit' : 'Send Message'}</button>
-      <p className="text-xs text-ink/60 sm:col-span-2">We use these details only to reply to your request. See our <a className="underline" href="/privacy-policy">Privacy Policy</a>.</p>
+      <p className="text-xs text-ink/70 sm:col-span-2">We use these details only to reply to your request. See our <a className="underline" href="/privacy-policy">Privacy Policy</a>.</p>
     </form>
   );
 }
