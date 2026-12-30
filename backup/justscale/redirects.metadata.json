@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"from":{"$numberInt":"1"}},"name":"from_1","unique":true}],"uuid":"eb3c962556ff4feab0bf374bc15f3947","collectionName":"redirects","type":"collection"}
